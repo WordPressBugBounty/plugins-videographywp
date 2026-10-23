@@ -2,7 +2,7 @@
 Contributors: codeflavors, constantin.boiangiu
 Tags:  video plugin, vimeo, video, featured video, YouTube
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.1.2
 Requires PHP: 7.4
 Stable tag: 1.0.20
 License: GPLv2 or later
