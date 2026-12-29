@@ -154,7 +154,7 @@ class CVWP_Message{
 	public function display(){
 ?>	
 <div class="notice notice-success is-dismissible">
-	<p><?php echo $this->message;?></p>
+	<p><?php echo wp_kses_post( $this->message );?></p>
 	<p><?php $this->note_footer();?></p>
 </div>	
 <?php 	
@@ -167,7 +167,7 @@ class CVWP_Message{
 	private function note_footer( $echo = true ){
 		$template = '<a class="" href="%1$s" title="%2$s">%2$s</a>';
 		$links = array(
-			sprintf( $template, $this->review_url, __( "Sure, I'd love to!", 'videographywp' ) ),	
+			sprintf( $template, esc_url( $this->review_url ), __( "Sure, I'd love to!", 'videographywp' ) ),	
 			sprintf( $template, esc_url( add_query_arg( $this->user->get_query_arg( 'yes' ) ) ), __( 'No, thanks.', 'videographywp' ) ),
 			sprintf( $template, esc_url( add_query_arg( $this->user->get_query_arg( 'yes' ) ) ), __( "I've already given a review.", 'videographywp' ) ),
 			sprintf( $template, esc_url( add_query_arg( $this->user->get_query_arg( 'later' ) ) ), __( 'Ask me later.', 'videographywp' ) ),
@@ -176,7 +176,7 @@ class CVWP_Message{
 		$output = implode( " &middot; " , $links );
 		
 		if( $echo ){
-			echo $output;
+			echo wp_kses_post( $output );
 		}
 		
 		return $output;
@@ -234,10 +234,11 @@ class CVWP_User{
 	 * Checks if user clicked on an option into the message and stores it
 	 */
 	public function check_option(){
-		if( isset( $_GET[ $this->meta_name ] ) ){
+		if( isset( $_GET[ $this->meta_name ], $_GET['cvwp_review_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['cvwp_review_nonce'] ) ), $this->meta_name ) ){
 			$answers = array( 'yes', 'later' );
-			if( in_array( $_GET[ $this->meta_name ] , $answers ) ){
-				$this->set_user_preference( $_GET[ $this->meta_name ] );
+			$answer  = sanitize_key( wp_unslash( $_GET[ $this->meta_name ] ) );
+			if( in_array( $answer, $answers, true ) ){
+				$this->set_user_preference( $answer );
 			}
 		}		
 	}
@@ -270,6 +271,7 @@ class CVWP_User{
 	public function get_query_arg( $type = 'no' ){
 		$r = array();
 		$r[ $this->meta_name ] = $type;
+		$r['cvwp_review_nonce'] = wp_create_nonce( $this->meta_name );
 		return $r;
 	}
 }

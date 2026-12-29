@@ -9,7 +9,5 @@ if( isset( $options['settings']['complete_uninstall'] ) && $options['settings'][
 	delete_option('cvwp_plugin_options');
 	
 	// 2. Remove Video Options from posts
-	global $wpdb;
-	$query = "DELETE FROM {$wpdb->postmeta} WHERE meta_key = '_cvwp_video_settings'";
-	$wpdb->query( $query );
+	delete_post_meta_by_key( '_cvwp_video_settings' );
 }

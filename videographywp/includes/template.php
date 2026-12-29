@@ -114,7 +114,7 @@ function cvwp_the_video_duration( $before = '', $after = '', $echo = true ){
 	$formatted = cvwp_video_duration( $duration, false );		
 	$output = $before . $formatted  .$after;
 	if( $echo ){
-		echo $output;
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Formatted time; $before and $after are HTML set by the theme.
 	}
 	return $output;
 }
@@ -156,11 +156,11 @@ function cvwp_the_video_source( $before = '', $after = '', $echo = true ){
 		return;
 	}
 	
-	$source_name = $source['details']['name'];
+	$source_name = esc_html( $source['details']['name'] );
 	$output = $before . $source_name . $after;
 	
 	if( $echo ){
-		echo $output;
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above; $before and $after are HTML set by the theme.
 	}	
 	return $output;
 }
@@ -187,13 +187,14 @@ function cvwp_get_the_video_source(){
  * @return boolean/string
  */
 function cvwp_the_video_url( $return_empty = '', $echo = true ){
-	$url = cvwp_get_the_video_url();
-	if( !$url ){
+	$url   = cvwp_get_the_video_url();
+	$found = (bool) $url;
+	if( !$found ){
 		$url = $return_empty;
 	}
 	
 	if( $echo ){
-		echo $url;
+		echo $found ? esc_url( $url ) : esc_html( $url );
 	}
 	return $url;
 }

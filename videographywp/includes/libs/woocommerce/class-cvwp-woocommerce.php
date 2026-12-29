@@ -53,7 +53,8 @@ class CVWP_Woocommerce_Admin{
 			'cvwp-jquery-modal',
 			cvwp_get_uri( 'assets/libs/jquery-modal/jquery.modal.min.js' ),
 			array( 'jquery' ),
-			'0.5.5'
+			'0.5.5',
+			false
 		);
 
 		wp_enqueue_style(
@@ -66,7 +67,9 @@ class CVWP_Woocommerce_Admin{
 		wp_enqueue_script(
 			'cvwp-video-player',
 			cvwp_get_uri( 'assets/front-end/js/video-player2' . __cvwp_js_file_suffix() . '.js' ),
-			array( 'jquery', 'cvwp-jquery-modal' )
+			array( 'jquery', 'cvwp-jquery-modal' ),
+			CVWP_VERSION,
+			false
 		);
 
 	    $tabs['cvwp_woocommerce'] = array(
@@ -81,11 +84,11 @@ class CVWP_Woocommerce_Admin{
 	 */
 	public function tab_output(){
 		?>
-        <h4><i class="dashicons dashicons-products"></i> <?php _e( 'WooCommerce <sup>PRO feature</sup>', 'videographywp' );?></h4>
+        <h4><i class="dashicons dashicons-products"></i> <?php echo wp_kses_post( __( 'WooCommerce <sup>PRO feature</sup>', 'videographywp' ) );?></h4>
 
         <p>
-            <?php _e( 'Congratulations! It seems that you are using WooCommerce.', 'videographywp' );?><br />
-            <?php _e( 'If you plan on using videos in your product galleries, VideographyWP PRO can help you with this.', 'videographywp' );?><br />
+            <?php esc_html_e( 'Congratulations! It seems that you are using WooCommerce.', 'videographywp' );?><br />
+            <?php esc_html_e( 'If you plan on using videos in your product galleries, VideographyWP PRO can help you with this.', 'videographywp' );?><br />
         </p>
 
         <p>
@@ -99,31 +102,32 @@ class CVWP_Woocommerce_Admin{
                data-volume="55"
                data-ssl="0"
                data-lazy_load="0">
-	            <?php _e( 'Watch how you can add videos to WooCommerce product galleries', 'videographywp' );?>
+	            <?php esc_html_e( 'Watch how you can add videos to WooCommerce product galleries', 'videographywp' );?>
             </a>
         </p>
 
-        <h4><i class="dashicons dashicons-welcome-learn-more"></i> <?php _e( 'Additional resources', 'videographywp' );?></h4>
-        <p><?php _e( 'Below you will find links to documentation, plugin usage and tutorials.', 'videographywp' );?></p>
+        <h4><i class="dashicons dashicons-welcome-learn-more"></i> <?php esc_html_e( 'Additional resources', 'videographywp' );?></h4>
+        <p><?php esc_html_e( 'Below you will find links to documentation, plugin usage and tutorials.', 'videographywp' );?></p>
 
         <ul>
-            <li><a target="_blank" href="http://demo.videographywp.com"><?php _e( 'Test VideographyWP PRO live', 'videographywp' );?></a></li>
-            <li><a target="_blank" href="<?php echo cvwp_plugin_url( 'woocommerce-product-video/' );?>"><?php _e( 'How to add a video into a WooCommerce product gallery', 'videographywp' );?></a></li>
-            <li><a target="_blank" href="<?php echo cvwp_plugin_url( 'documentation/woocommerce/woocommerce-wp-theme-compatibility/' );?>"><?php _e( 'Learn more about WooCommerce theme compatibility', 'videographywp' );?></a></li>
+            <li><a target="_blank" href="http://demo.videographywp.com"><?php esc_html_e( 'Test VideographyWP PRO live', 'videographywp' );?></a></li>
+            <li><a target="_blank" href="<?php echo esc_url( cvwp_plugin_url( 'woocommerce-product-video/' ) );?>"><?php esc_html_e( 'How to add a video into a WooCommerce product gallery', 'videographywp' );?></a></li>
+            <li><a target="_blank" href="<?php echo esc_url( cvwp_plugin_url( 'documentation/woocommerce/woocommerce-wp-theme-compatibility/' ) );?>"><?php esc_html_e( 'Learn more about WooCommerce theme compatibility', 'videographywp' );?></a></li>
         </ul>
 
-        <h4><i class="dashicons dashicons-layout"></i> <?php _e( 'Third party compatibility', 'videographywp' );?></h4>
+        <h4><i class="dashicons dashicons-layout"></i> <?php esc_html_e( 'Third party compatibility', 'videographywp' );?></h4>
         <p>
-            <?php _e( 'By default, the plugin is compatible with any WooCommerce enabled WordPress theme that uses the default WooCommerce product gallery output and JavaScript.', 'videographywp' );?><br />
-            <?php _e( 'Given that themes are allowed to modify the product gallery and implement different customizations, we are striving to offer compatibility with all themes requested by our users.', 'videographywp' );?><br />
+            <?php esc_html_e( 'By default, the plugin is compatible with any WooCommerce enabled WordPress theme that uses the default WooCommerce product gallery output and JavaScript.', 'videographywp' );?><br />
+            <?php esc_html_e( 'Given that themes are allowed to modify the product gallery and implement different customizations, we are striving to offer compatibility with all themes requested by our users.', 'videographywp' );?><br />
 
         </p>
         <p class="description cvwp-notice">
             <?php
-                printf( __( "For more information about compatibility with WooCommerce, please don't hesitate to %scontact us%s.", 'videographywp' ),
-                    '<a href="' . cvwp_plugin_url( 'contact' ) . '">',
+                /* translators: 1: opening link tag, 2: closing link tag */
+                echo wp_kses_post( sprintf( __( "For more information about compatibility with WooCommerce, please don't hesitate to %1\$scontact us%2\$s.", 'videographywp' ),
+                    '<a href="' . esc_url( cvwp_plugin_url( 'contact' ) ) . '">',
                     '</a>'
-                );
+                ) );
             ?>
         </p>
         <?php

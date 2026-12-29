@@ -3,10 +3,9 @@
 Plugin Name: VideographyWP Lite
 Plugin URI: https://videographywp.com
 Description: Add featured YouTube videos to any WordPress post and additionally import title, description and featured image.
-Version: 1.0.20
+Version: 1.0.22
 Author: CodeFlavors
 Author URI: https://videographywp.com
-Domain Path: /languages
 Text Domain: videographywp
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,10 +22,13 @@ if( defined( 'CVWP_PATH' ) ){
 	 */
 	function cvwp_double_ver_notice(){
 		$plugin = plugin_basename( __FILE__ );
-		$deactivate_url = wp_nonce_url( 'plugins.php?action=deactivate&amp;plugin=' . $plugin, 'deactivate-plugin_' . $plugin );
+		$deactivate_url = wp_nonce_url( 'plugins.php?action=deactivate&plugin=' . $plugin, 'deactivate-plugin_' . $plugin );
 		?>
 		<div class="notice notice-error is-dismissible">
-	        <p><?php printf( __( 'You have installed <strong>VideographyWP PRO</strong> by CodeFlavors. You should %sdeactivate VideographyWP Lite%s to benefit of all the extra PRO features.', 'videographywp' ), '<a href="' . $deactivate_url . '">', '</a>' ); ?></p>
+	        <p><?php
+				/* translators: 1: opening link tag, 2: closing link tag */
+				echo wp_kses_post( sprintf( __( 'You have installed <strong>VideographyWP PRO</strong> by CodeFlavors. You should %1$sdeactivate VideographyWP Lite%2$s to benefit of all the extra PRO features.', 'videographywp' ), '<a href="' . esc_url( $deactivate_url ) . '">', '</a>' ) );
+			?></p>
 	    </div>
 		<?php
 	}	
@@ -48,7 +50,7 @@ define( 'CVWP_URL'		, plugin_dir_url(__FILE__) );
  * Plugin version
  * @var string
  */
-define( 'CVWP_VERSION'	, '1.0.20');
+define( 'CVWP_VERSION'	, '1.0.22');
 /**
  * Query videos by video URL
  * @var boolean
@@ -105,9 +107,6 @@ class CVWP_Plugin{
 
 		// only for admin area
 		if( is_admin() ){
-			// localization - needed only for admin area
-			load_plugin_textdomain( 'videographywp', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
-			
 			// add admin specific functions
 			require_once cvwp_path( 'includes/admin/functions.php' );
 			

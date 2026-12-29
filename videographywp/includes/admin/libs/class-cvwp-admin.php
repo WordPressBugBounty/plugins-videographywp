@@ -90,7 +90,7 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 		$about_page = add_submenu_page(
 			'',
 			__( 'About VideographyWP', 'videographywp' ), 
-			__( 'About VideographyWP' ), 
+			__( 'About VideographyWP', 'videographywp' ), 
 			'manage_options', 
 			'cvwp-about',
 			array( $this, 'about_page' )
@@ -115,12 +115,11 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 		if( isset( $_POST['cvwp-nonce'] ) ){
 			check_admin_referer( 'cvwp-save-plugin-options', 'cvwp-nonce' );
 			
-			if( !isset( $_POST['post_types'] ) ){
-				$_POST['post_types'] = array();
-			}
+			$values = map_deep( wp_unslash( $_POST ), 'sanitize_text_field' );
+			$values['post_types'] = isset( $values['post_types'] ) ? array_map( 'sanitize_key', (array) $values['post_types'] ) : array();
 
-			cvwp_update_options( 'settings' , $_POST );
-			cvwp_update_options( 'apis' , array( 'youtube_key' => trim( $_POST['apis_youtube_key'] ) ) );
+			cvwp_update_options( 'settings' , $values );
+			cvwp_update_options( 'apis' , array( 'youtube_key' => isset( $values['apis_youtube_key'] ) ? $values['apis_youtube_key'] : '' ) );
 			
 			wp_redirect( menu_page_url( 'cvwp-settings', false ) );
 			die();
@@ -131,7 +130,8 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 			'cvwp-jquery-modal',
 			cvwp_get_uri( 'assets/libs/jquery-modal/jquery.modal.min.js' ),
 			array( 'jquery' ),
-			'0.5.5'
+			'0.5.5',
+			false
 		);
 
 		wp_enqueue_style(
@@ -144,7 +144,9 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 		wp_enqueue_script(
 			'cvwp-video-player',
 			cvwp_get_uri( 'assets/front-end/js/video-player2' . __cvwp_js_file_suffix() . '.js' ),
-			array( 'jquery', 'cvwp-jquery-modal' )
+			array( 'jquery', 'cvwp-jquery-modal' ),
+			CVWP_VERSION,
+			false
 		);
 		
 		$handle = $this->enqueue_script( 'settings', array( 'jquery', 'jquery-ui-tabs' ) );
@@ -253,7 +255,7 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
         }
 
         if ( ! isset( $_POST['cvwp_options_nonce'] )
-            || ! wp_verify_nonce( $_POST['cvwp_options_nonce'], 'cvwp-save-post-video-options' ) ) {
+            || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['cvwp_options_nonce'] ) ), 'cvwp-save-post-video-options' ) ) {
             return;
         }
 
@@ -265,7 +267,7 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
             return;
         }
 
-        $raw = wp_unslash( $_POST['cvwp_post'] );
+        $raw = wp_unslash( $_POST['cvwp_post'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitized below.
         $clean = [];
 
         // Allow only permitted positions
@@ -289,11 +291,11 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 
             // text simple
             if ( isset( $raw['video']['source'] ) ) {
-                $clean['video']['source'] = sanitize_text_field( $raw['video']['source'] );
+                $clean['video']['source'] = sanitize_key( $raw['video']['source'] );
             }
 
             if ( isset( $raw['video']['video_id'] ) ) {
-                $clean['video']['video_id'] = sanitize_text_field( $raw['video']['video_id'] );
+                $clean['video']['video_id'] = cvwp_sanitize_video_id( $raw['video']['video_id'] );
             }
 
             // duration – numeric
@@ -303,7 +305,7 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 
             // aspect – text
             if ( isset( $raw['video']['aspect'] ) ) {
-                $clean['video']['aspect'] = sanitize_text_field( $raw['video']['aspect'] );
+                $clean['video']['aspect'] = cvwp_sanitize_aspect( $raw['video']['aspect'] );
             }
 
             // width – numeric
@@ -381,7 +383,9 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 		wp_enqueue_script(
 			'cvwp-video-player',
 			cvwp_get_uri( 'assets/front-end/js/video-player2' . __cvwp_js_file_suffix() . '.js' ),
-			array( 'jquery' )
+			array( 'jquery' ),
+			CVWP_VERSION,
+			false
 		);
 		
 		// enqueue the video query script
@@ -515,23 +519,32 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 ?>
 <?php if( 'plugins' == $screen->parent_base && current_user_can( 'manage_options' ) ):?>
 <div id="cvwp-message" class="updated notice is-dismissible">
-	<p><?php printf( __( 'You should set up your VideographyWP video %spreferences%s.', 'videographywp' ), '<a href="' . menu_page_url( 'cvwp-settings', false ) . '">',  '</a>' );?></p>
+	<p><?php
+		/* translators: 1: opening link tag, 2: closing link tag */
+		echo wp_kses_post( sprintf( __( 'You should set up your VideographyWP video %1$spreferences%2$s.', 'videographywp' ), '<a href="' . menu_page_url( 'cvwp-settings', false ) . '">', '</a>' ) );
+	?></p>
 </div>
 <?php endif;?>
 
 <?php if( isset( $screen->post_type ) && in_array( $screen->post_type , $options['post_types'] ) ):?>
 	<?php if( cvwp_theme_is_compatible() && !cvwp_theme_embed_enabled() ):?>
 	<div id="cvwp-message" class="updated notice notice-success is-dismissible">
-		<p><?php printf( __( 'Your current active theme is compatible with VideographyWP plugin. %s can import video details directly into your theme custom fields.', 'videographywp' ), '<a href="' . cvwp_plugin_url() . '"><strong>VideographyWP<sup>PRO</sup></strong></a>' );?></p>
+		<p><?php
+			/* translators: %s: link to VideographyWP PRO */
+			echo wp_kses_post( sprintf( __( 'Your current active theme is compatible with VideographyWP plugin. %s can import video details directly into your theme custom fields.', 'videographywp' ), '<a href="' . esc_url( cvwp_plugin_url() ) . '"><strong>VideographyWP<sup>PRO</sup></strong></a>' ) );
+		?></p>
 	</div>
 	<?php elseif( !cvwp_theme_is_compatible() && !cvwp_is_embed_allowed() ):?>
 		<?php if( __cvwp_disallow_plugin_embeds() ):?>
 			<div id="cvwp-message" class="updated notice notice-success is-dismissible">
-				<p><?php _e( "A filter set in your WordPress Theme or a plugin has disabled embedding by VideographyWP plugin.", 'videographywp' );?></p>
+				<p><?php esc_html_e( "A filter set in your WordPress Theme or a plugin has disabled embedding by VideographyWP plugin.", 'videographywp' );?></p>
 			</div>
 		<?php else:?>
 			<div id="cvwp-message" class="error is-dismissible">
-				<p><?php printf( __( "Please note that embedding by VideographyWP plugin is not allowed so your videos won't be embedded. You should enable the embed option in plugin %ssettings%s.", 'videographywp' ), '<a href="' . menu_page_url( 'cvwp-settings', false ) . '">',  '</a>' );?></p>
+				<p><?php
+					/* translators: 1: opening link tag, 2: closing link tag */
+					echo wp_kses_post( sprintf( __( "Please note that embedding by VideographyWP plugin is not allowed so your videos won't be embedded. You should enable the embed option in plugin %1\$ssettings%2\$s.", 'videographywp' ), '<a href="' . menu_page_url( 'cvwp-settings', false ) . '">', '</a>' ) );
+				?></p>
 			</div>
 		<?php endif;?>	
 	<?php endif;?>
@@ -584,7 +597,8 @@ class CVWP_Admin extends CVWP_Ajax_Actions{
 			$handle,
 			$url,
 			$dependency,
-			CVWP_VERSION
+			CVWP_VERSION,
+			false
 		);
 		return $handle;
 	}

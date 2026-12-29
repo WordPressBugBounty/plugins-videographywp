@@ -185,7 +185,7 @@ class CVWP_Shortcodes{
 			esc_attr( $atts['title'] ), 
 			implode( ' ', $class ),
 			implode( ' ', $el_data ),			
-			esc_attr( $atts['text'] ) 
+			esc_html( $atts['text'] ) 
 		);
 		
 		// enqueue modal script and styles
@@ -193,13 +193,16 @@ class CVWP_Shortcodes{
 			'cvwp-jquery-modal',
 			cvwp_get_uri( 'assets/libs/jquery-modal/jquery.modal.min.js' ),
 			array( 'jquery' ),
-			'0.5.5'
+			'0.5.5',
+			false
 		);
 		
 		wp_enqueue_script(
 			'cvwp-video-player',
 			cvwp_get_uri( 'assets/front-end/js/video-player2' . __cvwp_js_file_suffix() . '.js' ),
-			array( 'jquery' )
+			array( 'jquery' ),
+			CVWP_VERSION,
+			false
 		);
 		
 		wp_enqueue_style(
@@ -211,7 +214,9 @@ class CVWP_Shortcodes{
 		
 		wp_enqueue_style(
 			'cvwp-video-player',
-			cvwp_get_uri( 'assets/front-end/css/video-player.css' )
+			cvwp_get_uri( 'assets/front-end/css/video-player.css' ),
+			array(),
+			CVWP_VERSION
 		);
 		
 		return $trigger;

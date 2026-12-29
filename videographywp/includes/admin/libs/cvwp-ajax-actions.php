@@ -85,16 +85,19 @@ abstract class CVWP_Ajax_Actions{
 		
 		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : -1;		
 		
-		if( !current_user_can( 'edit_post', $_POST['post_id'] ) ){
+		if( !current_user_can( 'edit_post', $post_id ) ){
 			wp_die( -1 );
 		}
 		
+		$video_source = isset( $_POST['video_source'] ) ? sanitize_key( wp_unslash( $_POST['video_source'] ) ) : false;
+		$video_id     = isset( $_POST['video_id'] ) ? cvwp_sanitize_video_id( sanitize_text_field( wp_unslash( $_POST['video_id'] ) ) ) : false;
+
 		if( defined('CVWP_GET_BY_URL') && CVWP_GET_BY_URL ){
 			if( isset( $_POST['video_url'] ) ){
-				$provider = cvwp_get_provider( $_POST['video_url'] );
+				$provider = cvwp_get_provider( esc_url_raw( wp_unslash( $_POST['video_url'] ) ) );
 				if( $provider ){
-					$_POST['video_source'] = $provider['provider'];
-					$_POST['video_id'] = $provider['video_id'];
+					$video_source = $provider['provider'];
+					$video_id     = cvwp_sanitize_video_id( $provider['video_id'] );
 				}else{
 					$message = __( 'Video source and ID could not be identified into the URL you passed.', 'videographywp' );
 					wp_send_json_error( $message );
@@ -105,8 +108,8 @@ abstract class CVWP_Ajax_Actions{
 		
 		// query the video
 		$args = array(
-			'source' 	=> !isset( $_POST['video_source'] ) 	? false : $_POST['video_source'],
-			'video_id' 	=> !isset( $_POST['video_id'] ) 		? false : $_POST['video_id']
+			'source' 	=> $video_source,
+			'video_id' 	=> $video_id
 		);
 		
 		// returns a combined array containing the default options for the given source and the video details
@@ -120,7 +123,7 @@ abstract class CVWP_Ajax_Actions{
 			if( $data ){
 				$data = json_decode( $data, true );
 				if( isset( $data['error']['message'] ) ){
-					$message .= ' (' . $data['error']['message'] . ')';
+					$message .= ' (' . wp_kses_post( $data['error']['message'] ) . ')';
 				}
 			}
 
@@ -146,7 +149,7 @@ abstract class CVWP_Ajax_Actions{
 		);
 		
 		// set the post thumbnail
-		if( isset( $_POST['set_thumbnail'] ) && $_POST['set_thumbnail'] ){			
+		if( !empty( $_POST['set_thumbnail'] ) ){			
 			$attachment_id = $this->import_thumbnail( $post_id, $video );
 			
 			if( $attachment_id ){
@@ -161,7 +164,7 @@ abstract class CVWP_Ajax_Actions{
 
 		do_action( 'cvwp_ajax_video_query', $post_id );
 
-		if( isset( $_POST['set_video'] ) && $_POST['set_video'] ){
+		if( !empty( $_POST['set_video'] ) ){
 			// set source defaults
 			$vid_option = $video_data['options'];
 			// add video details to option
@@ -175,7 +178,7 @@ abstract class CVWP_Ajax_Actions{
 			$option['video'] = array_merge( $option['video'], $vid_option['video'] );
 			
 			// set post option
-			$result = cvwp_update_post_options( $_POST['post_id'], $option);
+			$result = cvwp_update_post_options( $post_id, $option );
 			
 			if( $result ){
 				$options = cvwp_get_post_options( $post_id );
@@ -368,11 +371,15 @@ abstract class CVWP_Ajax_Actions{
 		// check referer
 		check_ajax_referer( $action['nonce']['action'], $action['nonce']['name'] );
 
+		if( !current_user_can( 'manage_options' ) ){
+			wp_die( -1 );
+		}
+
 		$api_keys = cvwp_get_options( 'apis' );
 		//$url = 'https://www.googleapis.com/youtube/v3/videos?part=id&key=' . trim( $api_keys['youtube_key'] ) . '&chart=mostPopular';
 		
-		$api_key = esc_attr( trim( $_POST['api_key'] ) );
-		$url = 'https://www.googleapis.com/youtube/v3/videos?part=id&key=' . $api_key . '&chart=mostPopular';
+		$api_key = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
+		$url = 'https://www.googleapis.com/youtube/v3/videos?part=id&key=' . rawurlencode( $api_key ) . '&chart=mostPopular';
 		
 		$response = wp_remote_get( $url );
 		if( 200 == wp_remote_retrieve_response_code( $response ) ){
@@ -386,7 +393,7 @@ abstract class CVWP_Ajax_Actions{
 			wp_send_json_error(
 				array(
 					'message' => __( 'Your key failed the test. Below is the entire response returned by YouTube API.', 'videographywp' ),
-					'data' => print_r( wp_remote_retrieve_body( $response ), true )
+					'data' => esc_html( wp_remote_retrieve_body( $response ) )
 				)
 			);
 		}
@@ -406,7 +413,7 @@ abstract class CVWP_Ajax_Actions{
 		if( array_key_exists( $key, $actions ) ){
 			return $actions[ $key ];
 		}else{
-			trigger_error( sprintf( __( 'Action %s not found.'), $key ), E_USER_WARNING);
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Action %s not found.', $key ) ), '1.0' );
 		}
 	}
 	

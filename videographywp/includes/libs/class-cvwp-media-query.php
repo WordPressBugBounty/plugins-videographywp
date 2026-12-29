@@ -325,7 +325,7 @@ class CVWP_Video_Query extends CVWP_Media_Query{
 							'cvwp-video-not-found',
 							__(
 								'Your video couldn\'t be found',
-								'videographywp-pro'
+								'videographywp'
 							)
 						);
 					}
@@ -354,7 +354,17 @@ class CVWP_Video_Query extends CVWP_Media_Query{
 			if( 'image' == $key ){
 				$thumbs = $this->get_array_value( array( 'snippet', 'thumbnails' ) , $content );
 				if( $thumbs ){
+					/*
+					 * Pick the size by name instead of the last one listed. YouTube also lists the sizes
+					 * fhd, qhd and uhd, but their images can't be downloaded (error 404).
+					 */
 					$img = end( $thumbs );
+					foreach( array( 'maxres', 'standard', 'high', 'medium', 'default' ) as $size ){
+						if( !empty( $thumbs[ $size ]['url'] ) ){
+							$img = $thumbs[ $size ];
+							break;
+						}
+					}
 					$result[ $key ] = $img['url'];
 					continue;
 				}

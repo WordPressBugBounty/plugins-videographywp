@@ -54,7 +54,7 @@ abstract class CVWP_Options{
 		);
 		
 		if( !$args ){
-			trigger_error( 'No class arguments specified.', E_USER_NOTICE );
+			_doing_it_wrong( __METHOD__, 'No class arguments specified.', '1.0' );
 			return;
 		}
 		
@@ -62,12 +62,12 @@ abstract class CVWP_Options{
 		$args = wp_parse_args( $args, $defaults );
 		// check option name
 		if( !$args['option_name'] ){
-			trigger_error( 'No option name specified.', E_USER_NOTICE);
+			_doing_it_wrong( __METHOD__, 'No option name specified.', '1.0' );
 			return;
 		}
 		// check option type
 		if( !$args['option_type'] ){
-			trigger_error( 'No option type specified', E_USER_NOTICE);
+			_doing_it_wrong( __METHOD__, 'No option type specified', '1.0' );
 			return;
 		}
 				
@@ -96,7 +96,7 @@ abstract class CVWP_Options{
 			break;
 			// only 2 types allowed, return error for anything else
 			default:
-				trigger_error( 'No option type specified', E_USER_NOTICE);
+				_doing_it_wrong( __METHOD__, 'No option type specified', '1.0' );
 			break;	
 		}
 		
@@ -116,7 +116,7 @@ abstract class CVWP_Options{
 	 */
 	public function update_the_option( $value ){
 		if( !$value ){
-			trigger_error( 'No value passed to be saved.', E_USER_WARNING);
+			_doing_it_wrong( __METHOD__, 'No value passed to be saved.', '1.0' );
 			return;
 		}
 		switch( $this->option_type ){
@@ -131,7 +131,7 @@ abstract class CVWP_Options{
 			break;
 			// only 2 types allowed, return error for anything else
 			default:
-				trigger_error( 'No option type specified', E_USER_NOTICE);
+				_doing_it_wrong( __METHOD__, 'No option type specified', '1.0' );
 			break;	
 		}
 
@@ -301,8 +301,8 @@ class CVWP_Post_Options extends CVWP_Options{
 	 * @param array $value
 	 */
 	public function update_option( $post_id, $value ){
-		if( !current_user_can( 'edit_posts', $post_id ) ){
-			wp_die( __('You are not allowed to do this.', 'videographywp'), __('Not allowed', 'videographywp') );
+		if( !current_user_can( 'edit_post', $post_id ) ){
+			wp_die( esc_html__( 'You are not allowed to do this.', 'videographywp' ), esc_html__( 'Not allowed', 'videographywp' ) );
 		}
 		
 		$defaults = $this->get_option( $post_id );
@@ -442,7 +442,7 @@ class CVWP_Plugin_Options extends CVWP_Options {
 		if( array_key_exists($key, $option) ){
 			return wp_parse_args( $option[ $key ], $this->defaults[ $key ]);
 		}else{
-			trigger_error( sprintf( 'Key %s not found in plugin options.', $key), E_USER_NOTICE);
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Key %s not found in plugin options.', $key) ), '1.0' );
 		}		
 	}
 	
@@ -454,19 +454,19 @@ class CVWP_Plugin_Options extends CVWP_Options {
 	public function update_option( $key, $value ){
 		
 		if( !current_user_can( 'manage_options' ) ){
-			wp_die( __('You are not allowed to do this.', 'videographywp'), __('Not allowed', 'videographywp') );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'videographywp' ), esc_html__( 'Not allowed', 'videographywp' ) );
 		}
 		
 		if( !$key ){
-			trigger_error( 'No option key specified.', E_USER_WARNING );
+			_doing_it_wrong( __METHOD__, 'No option key specified.', '1.0' );
 			return false;
 		}
 		if( !$value ){
-			trigger_error( sprintf( 'No value specified for option key %s', $key), E_USER_WARNING );
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'No value specified for option key %s', $key) ), '1.0' );
 			return false;
 		}
 		if( !array_key_exists($key, $this->defaults) ){
-			trigger_error( sprintf( 'Key %s not found in options', $key), E_USER_WARNING );
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'Key %s not found in options', $key) ), '1.0' );
 			return false;
 		}
 		// get the defaults

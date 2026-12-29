@@ -137,6 +137,26 @@ function cvwp_update_post_options( $post_id, $value ){
 
 
 /**
+ * Sanitizes a video ID: it can contain only letters, numbers and the characters - _ : /
+ *
+ * @param string $video_id
+ * @return string
+ */
+function cvwp_sanitize_video_id( $video_id ){
+	return is_scalar( $video_id ) ? preg_replace( '#[^A-Za-z0-9_\-:/]#', '', (string) $video_id ) : '';
+}
+
+/**
+ * Sanitizes the aspect ratio of the video.
+ *
+ * @param string $aspect
+ * @return string
+ */
+function cvwp_sanitize_aspect( $aspect ){
+	return in_array( $aspect, array( '16x9', '4x3', '2.35x1', '1x1' ), true ) ? $aspect : '16x9';
+}
+
+/**
  * Returns a formatted time MM:SS from a given number of seconds
  * 
  * @param int $seconds - number of seconds
@@ -190,9 +210,7 @@ function cvwp_player_height( $aspect_ratio, $width ){
 function cvwp_video_output( $before = '', $after = '', $with_assets = true, $echo = true ){	
 	global $post;
 	if( !$post ){
-		if( current_user_can( 'manage_options' ) ){
-			trigger_error( 'Could not embed video because no post was found.', E_USER_ERROR );
-		}
+		_doing_it_wrong( __FUNCTION__, 'Could not embed video because no post was found.', '1.0' );
 		return;
 	}
 	
@@ -215,6 +233,7 @@ function cvwp_video_output( $before = '', $after = '', $with_assets = true, $ech
 	 * @var $options - all video options set on post
 	 */
 	$width = apply_filters( 'cvwp_embed_width' , $video['width'], $options );
+	$width = absint( $width );
 	
 	$height 	= cvwp_player_height( $video['aspect'] , $width );
 	$exclude 	= array();//array('width', 'aspect');
@@ -241,7 +260,7 @@ function cvwp_video_output( $before = '', $after = '', $with_assets = true, $ech
 		$attachment_id = get_post_thumbnail_id();
 		$img = wp_get_attachment_image_src( $attachment_id, 'full' );
 		if( $img ){
-			$styles[] = 'background-image:url( ' . $img[0] . ' )';
+			$styles[] = 'background-image:url( ' . esc_url( $img[0] ) . ' )';
 		}		
 	}
 
@@ -258,13 +277,13 @@ function cvwp_video_output( $before = '', $after = '', $with_assets = true, $ech
     }
 
 	// start creating the output
-	$output = $before . '<div class="cvwp-video-player ' . esc_attr( $classes ) . '" style="' . implode('; ', $styles) . '" ' . implode(' ', $el_data) . '>';
+	$output = $before . '<div class="cvwp-video-player ' . esc_attr( $classes ) . '" style="' . esc_attr( implode( '; ', $styles ) ) . '" ' . implode(' ', $el_data) . '>';
 	if( $lazy_load && !is_admin() ){
 		$output.= '<a href="#" class="cvwp-load-video" title="' . esc_attr( $post->post_title ) . '"></a>';
 	}	
 	$output.= '</div>' . $after;
 	if( $echo ){
-		echo $output;
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The values are escaped above; $before and $after are HTML set by the theme.
 	}
 	
 	
@@ -272,13 +291,17 @@ function cvwp_video_output( $before = '', $after = '', $with_assets = true, $ech
 	if( $with_assets ){
 		wp_enqueue_style(
 			'cvwp-video-player',
-			cvwp_get_uri( 'assets/front-end/css/video-player.css' )
+			cvwp_get_uri( 'assets/front-end/css/video-player.css' ),
+			array(),
+			CVWP_VERSION
 		);
 		
 		wp_enqueue_script(
 			'cvwp-video-player',
 			cvwp_get_uri( 'assets/front-end/js/video-player2' . __cvwp_js_file_suffix() . '.js' ),
-			array( 'jquery' )
+			array( 'jquery' ),
+			CVWP_VERSION,
+			false
 		);
 		
 		if( !is_admin() ){
@@ -337,6 +360,9 @@ function cvwp_data_attr( $post_id = false, $exclude = array() ){
 		$exclude = array();
 	}
 	
+	// the options could have been saved by a version that didn't sanitize them
+	$video['video_id'] = cvwp_sanitize_video_id( $video['video_id'] );
+
 	$el_data = array();
 	foreach( $video as $k => $v ){
 		if( in_array( $k, $exclude ) ){
@@ -347,7 +373,7 @@ function cvwp_data_attr( $post_id = false, $exclude = array() ){
 			$v = (int) $v;
 		}
 		
-		$el_data[] = 'data-' . $k . '="' . $v . '"';
+		$el_data[] = 'data-' . esc_attr( $k ) . '="' . esc_attr( $v ) . '"';
 	}
 	
 	$el_data[] 	= 'data-ssl="' . (int) is_ssl() . '"';
@@ -376,9 +402,9 @@ function cvwp_plugin_message( $message, $echo = false ){
 		return null;
 	}
 
-	$message = sprintf( '<!-- VideographyWP Plugin Message: %s -->', $message );
+	$message = sprintf( '<!-- VideographyWP Plugin Message: %s -->', esc_html( $message ) );
 	if( $echo ){
-		echo $message;
+		echo wp_kses_post( $message );
 	}
 	return $message;
 }

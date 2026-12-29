@@ -2,9 +2,9 @@
 Contributors: codeflavors, constantin.boiangiu
 Tags:  video plugin, vimeo, video, featured video, YouTube
 Requires at least: 6.0
-Tested up to: 7.1.2
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.20
+Stable tag: 1.0.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,14 @@ This WordPress video plugin is compatible with any WP theme that follows the cod
 https://youtu.be/6xye7Fddttk
 
 == Changelog ==
+= 1.0.22 =
+- Security: the video settings saved on posts are now validated and escaped, which solves a stored Cross Site Scripting (XSS) vulnerability. Updating is recommended;
+- All plugin texts are now escaped and can be translated.
+
+= 1.0.21 =
+- Solved a bug that prevented the featured image from being imported for some YouTube videos when a YouTube API key was used;
+- Verified compatibility with WordPress 7.2.
+
 = 1.0.20 =
 - Solved a bug that could cause vulnerability to Cross Site Scripting (XSS);
 - Verified compatibility with WordPress 6.9.
