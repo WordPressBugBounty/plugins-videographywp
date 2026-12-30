@@ -3,7 +3,7 @@
 Plugin Name: VideographyWP Lite
 Plugin URI: https://videographywp.com
 Description: Add featured YouTube videos to any WordPress post and additionally import title, description and featured image.
-Version: 1.0.22
+Version: 1.0.23
 Author: CodeFlavors
 Author URI: https://videographywp.com
 Text Domain: videographywp
@@ -50,7 +50,7 @@ define( 'CVWP_URL'		, plugin_dir_url(__FILE__) );
  * Plugin version
  * @var string
  */
-define( 'CVWP_VERSION'	, '1.0.22');
+define( 'CVWP_VERSION'	, '1.0.23');
 /**
  * Query videos by video URL
  * @var boolean

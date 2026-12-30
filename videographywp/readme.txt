@@ -4,7 +4,7 @@ Tags:  video plugin, vimeo, video, featured video, YouTube
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.22
+Stable tag: 1.0.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,10 @@ This WordPress video plugin is compatible with any WP theme that follows the cod
 https://youtu.be/6xye7Fddttk
 
 == Changelog ==
+= 1.0.23 =
+- Lazy loaded videos and video buttons can be used as soon as the page content is displayed, without waiting for all the images and scripts on the page to load;
+- Solved a bug that prevented videos from being initialized when an optimization plugin delayed the scripts until after the page was loaded.
+
 = 1.0.22 =
 - Security: the video settings saved on posts are now validated and escaped, which solves a stored Cross Site Scripting (XSS) vulnerability. Updating is recommended;
 - All plugin texts are now escaped and can be translated.

@@ -34,6 +34,9 @@
 	   	
 	   	var init = function(){
 	   		
+	   		// Marks the element as initialized, so that a second player isn't added to it.
+	   		self.data( 'cvwp_video', self );
+	   		
 	   		if( self.data('lazy_load') ){	   			
 	   			$(self).click(function(e){
 	   				e.preventDefault();
@@ -364,12 +367,51 @@
 })(jQuery);
 
 ;(function($){
-	$(window).on( 'load',
-		function(){
-			if( typeof cvwp_video_options !== 'undefined' ){
-				$( cvwp_video_options.embed ).cvwp_video();
-			}
+	/**
+	 * Initializes the videos on the page that weren't initialized before.
+	 *
+	 * @param {boolean} lazyOnly Initialize only the videos that are lazy loaded.
+	 * @return {void}
+	 */
+	var initVideos = function( lazyOnly ){
+		if( typeof cvwp_video_options === 'undefined' ){
+			return;
+		}
+		
+		$( cvwp_video_options.embed ).each( function(){
+			var element = $(this),
+				attached = element.data( 'cvwp_video' );
 			
+			if( attached ){
+				// The container width might have changed since the video was initialized.
+				attached.resize();
+			}else if( !lazyOnly || element.data( 'lazy_load' ) ){
+				element.cvwp_video();
+			}
+		});
+	};
+	
+	/**
+	 * Lazy loaded videos only wait for a click, so they are initialized as soon as the DOM is ready. The other
+	 * videos load the player right away and wait for the page to load, so that they don't slow it down.
+	 */
+	$( function(){
+		initVideos( true );
+	});
+	
+	// Optimization plugins can delay the script until after the window load event, which isn't triggered again.
+	if( 'complete' === document.readyState ){
+		$( function(){
+			initVideos( false );
+		});
+	}else{
+		$(window).on( 'load', function(){
+			initVideos( false );
+		});
+	}
+	
+	$(
+		function(){
 			var win_w = $(window).width() - 100;
 			
 			// video buttons
